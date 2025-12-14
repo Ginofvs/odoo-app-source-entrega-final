@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_loan_management_user,access.loan.management,model_loan_management,,1,1,1,1
+access_loan_payment_user,access.loan.payment,model_loan_payment,,1,1,1,1
+access_caja_user,access.caja,model_mi_modulo_caja,,1,1,1,1
+access_movimientocaja_user,access.movimientocaja,model_mi_modulo_movimientocaja,,1,1,1,1
+access_caja_cerrada_user,access.caja.cerrada,model_mi_modulo_caja_cerrada,,1,1,1,1
+access_caja_cerrada_mov_user,access.caja.cerrada.mov,model_mi_modulo_caja_cerrada_mov,,1,1,1,1
+access_loan_collection_progress_user,access.loan.collection.progress,model_loan_collection_progress,,1,1,1,1

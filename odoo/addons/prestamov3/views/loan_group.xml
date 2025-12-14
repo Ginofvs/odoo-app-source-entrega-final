@@ -1,0 +1,281 @@
+<odoo>
+    <!-- Vista de lista para préstamos con botón funcional (General) -->
+    <record id="view_loan_tree" model="ir.ui.view">
+        <field name="name">loan.tree</field>
+        <field name="model">loan.management</field>
+        <field name="arch" type="xml">
+            <tree string="Préstamos">
+                <field name="name" string="Número de Préstamo"/>
+                <field name="partner_id" string="Cliente"/>
+                <field name="group_members_ids" string="Miembros del Grupo" optional="hide"/> <!-- Mostrar en la lista si es relevante -->
+                <field name="partner_salesperson" string="Gestor Asignado"/>
+                <field name="loan_amount" string="Monto del Préstamo"/>
+                <field name="interest_rate" widget="percentage" string="Tasa de Interés (%)"/>
+                <field name="total_amount" string="Monto Total a Retornar"/>
+                <field name="payment_parts" string="Número de Pagos"/>
+                <field name="payment_amount" string="Monto por Pago"/>
+                <field name="first_payment_date" string="Fecha del Primer Abono"/>
+                <field name="due_date" string="Fecha de Vencimiento"/>
+                <field name="loan_status" string="Estado del Préstamo"/>
+                <button name="action_print_report" type="object" string="Generar Informe" class="btn-primary"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vista Pivot para analizar datos (General) -->
+    <record id="view_loan_pivot" model="ir.ui.view">
+        <field name="name">loan.pivot</field>
+        <field name="model">loan.management</field>
+        <field name="arch" type="xml">
+            <pivot string="Análisis de Préstamos">
+                <field name="loan_amount" type="measure"/>
+                <field name="total_amount" type="measure"/>
+                <field name="payment_parts" type="measure"/>
+                <field name="amount_due_today" type="measure"/>
+                <field name="days_overdue" type="measure" string="Días de Mora"/>
+                <field name="total_cash_payments" type="measure"/>
+                <field name="total_transfer_payments" type="measure"/>
+
+                <field name="loan_status" type="row"/>
+                <field name="partner_id" type="row"/>
+                <field name="payment_period" type="row"/>
+                <field name="start_date" interval="month" type="column"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Definición de la acción para abrir la vista de préstamos (General) -->
+    <record id="action_loan_management" model="ir.actions.act_window">
+        <field name="name">Registro de Préstamos</field>
+        <field name="res_model">loan.management</field>
+        <field name="view_mode">tree,form,pivot</field>
+        <field name="view_id" ref="view_loan_tree"/>
+        <field name="help" type="html">
+            <p>Aquí puedes gestionar los préstamos otorgados a los clientes.</p>
+        </field>
+    </record>
+
+    <!-- Vista de lista para gestionar préstamos diarios -->
+    <record id="view_manage_loans_tree_daily" model="ir.ui.view">
+        <field name="name">manage.loans.tree.daily</field>
+        <field name="model">loan.management</field>
+        <field name="arch" type="xml">
+            <tree string="Gestionar Préstamos Diarios" create="false" editable="bottom">
+                <field name="name" string="Número de Préstamo"/>
+                <field name="partner_id" string="Cliente"/>
+                <field name="partner_salesperson" string="Gestor Asignado"/>
+                <field name="loan_amount" string="Monto del Préstamo"/>
+                <field name="interest_rate" widget="percentage" string="Tasa de Interés (%)"/>
+                <field name="real_interest_rate" widget="percentage" string="Tasa de Interés Real (%)"/>
+                <field name="total_amount" string="Monto Total a Retornar"/>
+                <field name="current_due" string="Adeudado Actual"/>
+                <field name="prestamo_anterior"/>
+                <field name="loan_status" string="Estado del Préstamo"/>
+                <!-- Botón para gestionar pagos -->
+                <button name="action_open_payment_modal_daily" type="object" string="Gestionar Pagos Diarios" class="btn-primary"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vista Pivot para analizar préstamos diarios -->
+    <record id="view_manage_loans_pivot_daily" model="ir.ui.view">
+        <field name="name">manage.loans.pivot.daily</field>
+        <field name="model">loan.management</field>
+        <field name="arch" type="xml">
+            <pivot string="Análisis de Préstamos Diarios">
+                <field name="loan_amount" type="measure"/>
+                <field name="total_amount" type="measure"/>
+                <field name="current_due" type="measure"/>
+                <field name="loan_status" type="row"/>
+                <field name="partner_id" type="row"/>
+                <field name="start_date" interval="day" type="column"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Acción para abrir la vista de gestión de préstamos diarios -->
+    <record id="action_manage_loans_daily" model="ir.actions.act_window">
+        <field name="name">Gestionar Préstamos Diarios</field>
+        <field name="res_model">loan.management</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="view_id" ref="view_manage_loans_tree_daily"/>
+        <field name="domain">[('payment_period', '=', 'daily')]</field>
+        <field name="context">{'default_payment_period': 'daily'}</field>
+    </record>
+
+    <!-- Vista Pivot para analizar pagos diarios -->
+    <record id="view_payment_pivot_daily" model="ir.ui.view">
+        <field name="name">loan.payment.pivot.daily</field>
+        <field name="model">loan.payment</field>
+        <field name="arch" type="xml">
+            <pivot string="Análisis de Pagos Diarios">
+                <field name="payment_amount" type="measure"/>
+                <field name="paid_amount" type="measure"/>
+                <field name="payment_status" type="row"/>
+                <field name="payment_date" interval="day" type="column"/>
+                <field name="loan_id" type="row"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Acción para gestionar pagos diarios -->
+    <record id="action_payment_modal_daily" model="ir.actions.act_window">
+        <field name="name">Gestionar Pagos Diarios</field>
+        <field name="res_model">loan.payment</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="views">[(ref('view_payment_tree_daily'), 'tree'), (ref('view_payment_pivot_daily'), 'pivot')]</field>
+        <field name="target">new</field>
+        <field name="domain">[('loan_id', '=', active_id), ('loan_id.payment_period', '=', 'daily')]</field>
+        <field name="context">{'default_loan_id': active_id, 'payment_period': 'daily'}</field>
+    </record>
+
+    <!-- Vista de lista para pagos diarios -->
+    <record id="view_payment_tree_daily" model="ir.ui.view">
+        <field name="name">loan.payment.tree.daily</field>
+        <field name="model">loan.payment</field>
+        <field name="arch" type="xml">
+            <tree string="Pagos Diarios" editable="bottom">
+                <field name="payment_period" column_invisible="True"/>
+                <field name="payment_date" string="Fecha de Pago Programada"/>
+                <field name="actual_payment_date" string="Fecha de Pago Real"/>
+                <field name="date_status" string="Estado del pago"/>
+                <field name="payment_amount" string="Monto Esperado" column_invisible="payment_period != 'daily'"/>
+                <field name="payment_met" string="Método de pago"/>
+                <field name="paid_amount" string="Monto Pagado" column_invisible="payment_period != 'daily'"/>
+                <field name="loan_profit" string="Interés" column_invisible="payment_period != 'monthly'"/>
+                <field name="loan_capital" string="Capital" column_invisible="payment_period != 'monthly'"/>
+                <field name="interest_paid" string="Interés Pagado" column_invisible="payment_period != 'monthly'"/>
+                <field name="capital_paid" string="Capital Pagado" column_invisible="payment_period != 'monthly'"/>
+                <!-- Campos nuevos para pago mixto, visibles solo si payment_met es mixto y payment_period es 'daily' -->
+                <field name="paid_amount_cash" string="Monto Pagado en Efectivo" column_invisible="payment_period != 'daily'"/>
+                <field name="paid_amount_transferencia" string="Monto Pagado por Transferencia" column_invisible="payment_period != 'daily'"/>
+
+                <!-- Campos para pagos mensuales, visibles solo si payment_met es mixto y payment_period es 'monthly' -->
+                <field name="interest_paid_cash" string="Interés Pagado en Efectivo"  column_invisible="payment_period != 'monthly'"/>
+                <field name="interest_paid_transferencia" string="Interés Pagado por Transferencia"  column_invisible="payment_period != 'monthly'"/>
+                <field name="capital_paid_cash" string="Capital Pagado en Efectivo"  column_invisible="payment_period != 'monthly'"/>
+                <field name="capital_paid_transferencia" string="Capital Pagado por Transferencia"  column_invisible="payment_period != 'monthly'"/>
+
+                <field name="payment_status" string="Estado del Pago"/>
+                <field name="observations" string="Observaciones"/>
+                
+                <button name="action_delete_payment" string="Eliminar" type="object" class="btn-danger"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- NUEVA Vista de lista para gestionar PRÉSTAMOS GRUPALES -->
+    <record id="view_manage_loans_tree_group" model="ir.ui.view">
+        <field name="name">manage.loans.tree.group</field>
+        <field name="model">loan.management</field>
+        <field name="arch" type="xml">
+            <tree string="Gestionar Préstamos Grupales" create="false" editable="bottom">
+                <field name="name" string="Número de Préstamo"/>
+                <!-- Para préstamos grupales, mostrar los miembros del grupo -->
+                <field name="group_members_ids" string="Miembros del Grupo"/> 
+                <field name="partner_salesperson" string="Gestor Asignado"/>
+                <field name="loan_amount" string="Monto del Préstamo"/>
+                <field name="interest_rate" widget="percentage" string="Tasa de Interés (%)"/>
+                <field name="real_interest_rate" widget="percentage" string="Tasa de Interés Real (%)"/>
+                <field name="total_amount" string="Monto Total a Retornar"/>
+                <field name="current_due" string="Adeudado Actual"/>
+                <field name="prestamo_anterior"/>
+                <field name="loan_status" string="Estado del Préstamo"/>
+                <!-- Botón para gestionar pagos grupales -->
+                <button name="action_open_payment_modal_group" type="object" string="Gestionar Pagos Grupales" class="btn-primary"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- NUEVA Vista Pivot para analizar PRÉSTAMOS GRUPALES -->
+    <record id="view_manage_loans_pivot_group" model="ir.ui.view">
+        <field name="name">manage.loans.pivot.group</field>
+        <field name="model">loan.management</field>
+        <field name="arch" type="xml">
+            <pivot string="Análisis de Préstamos Grupales">
+                <field name="loan_amount" type="measure"/>
+                <field name="total_amount" type="measure"/>
+                <field name="current_due" type="measure"/>
+                <field name="loan_status" type="row"/>
+                <field name="group_members_ids" type="row"/> <!-- Análisis por miembros del grupo -->
+                <field name="start_date" interval="day" type="column"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- NUEVA Acción para abrir la vista de gestión de PRÉSTAMOS GRUPALES -->
+    <record id="action_manage_loans_group" model="ir.actions.act_window">
+        <field name="name">Gestionar Préstamos Grupales</field>
+        <field name="res_model">loan.management</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="view_id" ref="view_manage_loans_tree_group"/>
+        <field name="domain">[('payment_period', '=', 'group')]</field>
+        <field name="context">{'default_payment_period': 'group'}</field>
+    </record>
+
+    <!-- NUEVA Vista de lista para PAGOS GRUPALES (similar a la diaria) -->
+    <record id="view_payment_tree_group" model="ir.ui.view">
+        <field name="name">loan.payment.tree.group</field>
+        <field name="model">loan.payment</field>
+        <field name="arch" type="xml">
+            <tree string="Pagos Grupales" editable="bottom">
+                <field name="payment_period" column_invisible="True"/>
+                <field name="payment_date" string="Fecha de Pago Programada"/>
+                <field name="actual_payment_date" string="Fecha de Pago Real"/>
+                <field name="date_status" string="Estado del pago"/>
+                <!-- Monto Esperado y Monto Pagado para modalidad 'group' -->
+                <field name="payment_amount" string="Monto Esperado" column_invisible="payment_period != 'group'"/>
+                <field name="payment_met" string="Método de pago"/>
+                <field name="paid_amount" string="Monto Pagado" column_invisible="payment_period != 'group'"/>
+                
+                <!-- Campos de interés/capital para modalidad 'monthly' (invisibles para 'group') -->
+                <field name="loan_profit" string="Interés" column_invisible="payment_period != 'monthly'"/>
+                <field name="loan_capital" string="Capital" column_invisible="payment_period != 'monthly'"/>
+                <field name="interest_paid" string="Interés Pagado" column_invisible="payment_period != 'monthly'"/>
+                <field name="capital_paid" string="Capital Pagado" column_invisible="payment_period != 'monthly'"/>
+                
+                <!-- Campos de pago mixto para modalidad 'group' (similar a 'daily') -->
+                <field name="paid_amount_cash" string="Monto Pagado en Efectivo" column_invisible="payment_period != 'group'"/>
+                <field name="paid_amount_transferencia" string="Monto Pagado por Transferencia" column_invisible="payment_period != 'group'"/>
+
+                <!-- Campos de pago mixto para modalidad 'monthly' (invisibles para 'group') -->
+                <field name="interest_paid_cash" string="Interés Pagado en Efectivo"  column_invisible="payment_period != 'monthly'"/>
+                <field name="interest_paid_transferencia" string="Interés Pagado por Transferencia"  column_invisible="payment_period != 'monthly'"/>
+                <field name="capital_paid_cash" string="Capital Pagado en Efectivo"  column_invisible="payment_period != 'monthly'"/>
+                <field name="capital_paid_transferencia" string="Capital Pagado por Transferencia"  column_invisible="payment_period != 'monthly'"/>
+
+                <field name="payment_status" string="Estado del Pago"/>
+                <field name="observations" string="Observaciones"/>
+                
+                <button name="action_delete_payment" string="Eliminar" type="object" class="btn-danger"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- NUEVA Vista Pivot para analizar PAGOS GRUPALES -->
+    <record id="view_payment_pivot_group" model="ir.ui.view">
+        <field name="name">loan.payment.pivot.group</field>
+        <field name="model">loan.payment</field>
+        <field name="arch" type="xml">
+            <pivot string="Análisis de Pagos Grupales">
+                <field name="payment_amount" type="measure"/>
+                <field name="paid_amount" type="measure"/>
+                <field name="payment_status" type="row"/>
+                <field name="payment_date" interval="day" type="column"/>
+                <field name="loan_id" type="row"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- NUEVA Acción para gestionar PAGOS GRUPALES -->
+    <record id="action_payment_modal_group" model="ir.actions.act_window">
+        <field name="name">Gestionar Pagos Grupales</field>
+        <field name="res_model">loan.payment</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="views">[(ref('view_payment_tree_group'), 'tree'), (ref('view_payment_pivot_group'), 'pivot')]</field>
+        <field name="target">new</field>
+        <field name="domain">[('loan_id', '=', active_id), ('loan_id.payment_period', '=', 'group')]</field>
+        <field name="context">{'default_loan_id': active_id, 'payment_period': 'group'}</field>
+    </record>
+
+</odoo>

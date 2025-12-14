@@ -1,0 +1,5 @@
+<t t-name="loan_dashboard.ChartPie">
+    <div class="chart-container">
+        <canvas t-ref="chart"></canvas>  <!-- 📌 Aquí usamos t-ref -->
+    </div>
+</t>

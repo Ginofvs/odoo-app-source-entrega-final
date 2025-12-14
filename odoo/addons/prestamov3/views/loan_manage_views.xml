@@ -1,0 +1,81 @@
+<odoo>
+    <!-- Vista de lista para gestionar préstamos mensuales -->
+    <record id="view_manage_loans_tree_monthly" model="ir.ui.view">
+        <field name="name">manage.loans.tree.monthly</field>
+        <field name="model">loan.management</field>
+        <field name="arch" type="xml">
+            <tree string="Gestionar Préstamos Mensuales" create="false" editable="bottom">
+                <field name="name" string="Número de Préstamo"/>
+                <field name="partner_id" string="Cliente"/>
+                <field name="partner_salesperson" string="Gestor Asignado"/>
+                <field name="loan_amount" string="Monto del Préstamo"/>
+                <field name="interest_rate" widget="percentage" string="Tasa de Interés (%)"/>
+                <field name="real_interest_rate" widget="percentage" string="Tasa de Interés Real (%)"/>
+                <field name="total_amount" string="Monto Total a Retornar"/>
+                <field name="current_due" string="Adeudado Actual"/>
+                <field name="prestamo_anterior"/>
+                <field name="loan_status" string="Estado del Préstamo"/>
+                <field name="profit" column_invisible="True"/>
+                <field name="total_interest_paid" column_invisible="True"/>
+                <!-- Botón para gestionar pagos -->
+                <button name="action_open_payment_modal_monthly" type="object" string="Gestionar Pagos Mensuales" class="btn-primary"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vista Pivot para analizar datos de préstamos mensuales -->
+    <record id="view_manage_loans_pivot_monthly" model="ir.ui.view">
+        <field name="name">manage.loans.pivot.monthly</field>
+        <field name="model">loan.management</field>
+        <field name="arch" type="xml">
+            <pivot string="Análisis de Préstamos Mensuales">
+                <field name="loan_amount" type="measure"/>
+                <field name="total_amount" type="measure"/>
+                <field name="current_due" type="measure"/>
+                <field name="loan_status" type="row"/>
+                <field name="partner_id" type="row"/>
+                <field name="start_date" interval="month" type="column"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Acción para abrir la vista de gestión de préstamos mensuales -->
+    <record id="action_manage_loans_monthly" model="ir.actions.act_window">
+        <field name="name">Gestionar Préstamos Mensuales</field>
+        <field name="res_model">loan.management</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="view_id" ref="view_manage_loans_tree_monthly"/>
+        <field name="domain">[('payment_period', '=', 'monthly')]</field>
+        <field name="context">{'default_payment_period': 'monthly'}</field>
+    </record>
+
+    <!-- Acción para gestionar pagos mensuales -->
+    <record id="action_payment_modal_monthly" model="ir.actions.act_window">
+        <field name="name">Gestionar Pagos Mensuales</field>
+        <field name="res_model">loan.payment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="views">[(ref('view_payment_tree_monthly'), 'tree')]</field>
+        <field name="target">new</field>
+        <field name="domain">[('loan_id', '=', active_id), ('loan_id.payment_period', '=', 'monthly')]</field>
+        <field name="context">{'default_loan_id': active_id, 'payment_period': 'monthly'}</field>
+    </record>
+
+    <!-- Vista de lista para pagos mensuales -->
+    <record id="view_payment_tree_monthly" model="ir.ui.view">
+        <field name="name">loan.payment.tree.monthly</field>
+        <field name="model">loan.payment</field>
+        <field name="arch" type="xml">
+            <tree string="Pagos Mensuales" editable="bottom">
+                <!-- Columnas ajustadas para pagos mensuales -->
+                <field name="payment_date" string="Fecha de Pago Programada"/>
+                <field name="actual_payment_date" string="Fecha de Pago Real"/>
+                <field name="loan_profit" string="Interés"/>
+                <field name="loan_capital" string="Capital"/>
+                <field name="interest_paid" string="Interés Pagado"/>
+                <field name="capital_paid" string="Capital Pagado"/>
+                <field name="payment_status" string="Estado del Pago"/>
+                <field name="observations" string="Observaciones"/>
+            </tree>
+        </field>
+    </record>
+</odoo>

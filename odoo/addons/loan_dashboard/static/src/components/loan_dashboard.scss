@@ -1,0 +1,171 @@
+/* Contenedor General */
+.dashboard-container {
+  background-color: #ffffff;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  overflow-y: auto;
+  height: 100vh;
+}
+
+/* 📌 Nueva sección de periodos */
+.period-selection {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+
+  .period-button {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.3s ease;
+
+    &:hover {
+      background-color: #e2e6ea;
+    }
+
+    &.active {
+      background-color: #007bff;
+      color: white;
+      border-color: #007bff;
+    }
+  }
+}
+
+/* KPI Styles */
+.kpi-section {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+/* Secciones del Dashboard */
+.liquidacion-section,
+.indicadores-section,
+.morosos-section {
+  background-color: #ffffff;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+/* 🔹 Contenedor de Indicadores Generales */
+.chart-container {
+  display: flex;
+  justify-content: space-between; /* Asegura que los gráficos estén en la misma fila */
+  gap: 20px;
+  flex-wrap: wrap; /* Evita que se rompa si el espacio es pequeño */
+}
+
+/* Gráficos */
+.chart-box {
+  flex: 1;
+  min-width: 300px; /* Para evitar que sean demasiado pequeños */
+  padding: 20px;
+  background-color: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Ajustar el tamaño de los gráficos */
+.chart-box canvas {
+  width: 100% !important;
+  height: 300px !important;
+}
+
+/* Títulos */
+h3 {
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 15px;
+  color: #333;
+}
+
+/* 📌 Tablas */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* Encabezados de Tabla */
+.table thead th {
+  background-color: #f8f9fa;
+  font-weight: bold;
+  padding: 12px;
+  text-align: center;
+  border-bottom: 2px solid #dee2e6;
+}
+
+/* Filas de Tabla */
+.table tbody tr {
+  border-bottom: 1px solid #dee2e6;
+}
+
+.table tbody tr:hover {
+  background-color: #f1f1f1;
+}
+
+/* Celdas */
+.table tbody td {
+  padding: 10px;
+  text-align: center;
+  border-bottom: 1px solid #dee2e6;
+}
+
+/* 🔹 Contenedor de selección de fechas */
+.date-filter-container {
+  display: flex;
+  align-items: center;
+  gap: 12px; /* Espaciado uniforme entre los elementos */
+  margin-bottom: 20px;
+  background: #f8f9fa;
+  padding: 10px 15px;
+  border-radius: 8px;
+
+  label {
+    font-weight: bold;
+    color: #333;
+  }
+
+  .date-picker {
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    font-size: 14px;
+    color: #495057;
+    background-color: #fff;
+    transition: border 0.3s ease, box-shadow 0.3s ease;
+
+    &:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0px 0px 5px rgba(0, 123, 255, 0.5);
+    }
+  }
+
+  .btn-primary {
+    background-color: #6f3b5c;
+    color: white;
+    font-weight: bold;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.3s ease;
+
+    &:hover {
+      background-color: #572d4a;
+    }
+  }
+}

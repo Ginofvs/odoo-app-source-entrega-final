@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <t t-name="leaflet_map.MapView">
+        <Layout display="{ controlPanel:{} }">
+            <div class="o_control_panel">
+                <div class="o_cp_left">
+                    <label for="user_filter">Filtrar por Usuario:</label>
+                    <select id="user_filter" class="o_input" t-on-change="filterByUser">
+                        <option value="0">Todos los Usuarios</option>
+                        <t t-foreach="state.users" t-as="user" t-key="user.id">
+                            <option t-att-value="user.id">
+                                <t t-esc="user.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </div>
+            </div>
+            <LeafletMapRenderer selectedUser="state.selectedUser"/>
+        </Layout>
+    </t>
+</templates>

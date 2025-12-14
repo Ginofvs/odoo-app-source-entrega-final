@@ -1,0 +1,54 @@
+<odoo>
+    <data>
+
+        <!-- Modificar vista cliente para mostrar solo 'Vendedor' (user_id) y ocultar la sección 'Compra', 'Información Fiscal' y 'Varios' -->
+        <record id="view_customer_form" model="ir.ui.view">
+            <field name="name">res.partner.form.customer</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form" />
+            <field name="arch" type="xml">
+
+                <!-- Mostrar solo el campo 'user_id' (Vendedor) -->
+                <xpath expr="//field[@name='user_id']" position="attributes">
+                    <attribute name="invisible">0</attribute> <!-- Asegurarse de que 'user_id' se vea -->
+                </xpath>
+                
+                 <!-- Cambiar el título de la sección 'Ventas' a 'Gestor de préstamo' -->
+                <xpath expr="//page[@name='sales_purchases']//group[@name='sale']" position="attributes">
+                    <attribute name="string">Gestor de préstamo</attribute>
+                </xpath>
+
+                <!-- Cambiar el título de la sección 'Ventas y compra' a 'Préstamos' -->
+                <xpath expr="//page[@name='sales_purchases']" position="attributes">
+                    <attribute name="string">Préstamos</attribute>
+                </xpath>
+
+                <!-- Ocultar la sección 'Compra' completa -->
+                <xpath expr="//page[@name='sales_purchases']//group[@name='purchase']" position="replace">
+                    <group name="purchase" invisible="1"/>
+                </xpath>
+
+                <!-- Ocultar la sección 'Información Fiscal' -->
+                <xpath expr="//page[@name='sales_purchases']//group[@name='fiscal_information']" position="replace">
+                    <group name="fiscal_information" invisible="1"/>
+                </xpath>
+
+                <!-- Ocultar la sección 'Varios' -->
+                <xpath expr="//page[@name='sales_purchases']//group[@name='misc']" position="replace">
+                    <group name="misc" invisible="1"/>
+                </xpath>
+
+                <!-- Agregar más campos a ocultar si es necesario -->
+                <xpath expr="//field[@name='property_payment_term_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='property_product_pricelist']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+            </field>
+        </record>
+
+    </data>
+</odoo>

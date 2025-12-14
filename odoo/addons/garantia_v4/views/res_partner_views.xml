@@ -1,0 +1,56 @@
+<odoo>
+    <data>
+        <record id="view_res_partner_form_inherit" model="ir.ui.view">
+            <field name="name">res.partner.form.inherit</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field name="arch" type="xml">
+                <notebook position="inside">
+                    <page string="Garantía">
+                        <group>
+                            <field name="tipo_de_garantia"/>
+                        </group>
+                        <!-- Grupo para tarjeta de débito (ya existente) -->
+                        <group invisible="tipo_de_garantia != 'tarjeta_debito'">
+                            <field name="titular_tarjeta"/>
+                            <field name="n_tarjeta"/>
+                            <field name="tipo_tarjeta"/>
+                            <field name="clave"/>
+                        </group>
+                        <!-- Grupo para joyas de oro -->
+                        <group invisible="tipo_de_garantia != 'joyas_de_oro'">
+                            <field name="tipo_de_joya"/>
+                            <field name="cantidad"/>
+                            <field name="estado_joyas"/>
+                            <field name="peso"/>
+                            <field name="valorizado"/>
+                        </group>
+
+                        <!-- Grupo para hipotecas inmobiliarias -->
+                        <group invisible="tipo_de_garantia != 'hipotecas_inmobiliarias'">
+                            <field name="tipo_inmueble"/>
+                            <field name="n_titulo_propiedad"/>
+                            <field name="valor_inmueble"/>
+                            <field name="direccion"/>
+                            <field name="distrito"/>
+                            <field name="provincia"/>
+                            <field name="referencia"/>
+                        </group>
+
+                        <!-- Grupo para Garantía Prendiaria -->
+                        <group invisible="tipo_de_garantia != 'prendiarios'">
+                            <field name="tipo_de_prenda"/>
+                            <field name="anio_fabricacion"/>
+                            <field name="marca"/>
+                            <field name="modelo"/>
+                            <field name="serie"/>
+                            <field name="placa"/>
+                            <field name="estado_vehiculo"/>
+                        </group>
+
+                    </page>
+                </notebook>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,26 @@
+<odoo>
+    <record id="seq_loan_management" model="ir.sequence">
+        <field name="name">Secuencia de Préstamos</field>
+        <field name="code">loan.management</field>
+        <field name="prefix">PRST-</field>
+        <field name="padding">5</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+    
+    <record id="seq_refinanced_loan" model="ir.sequence">
+        <field name="name">Secuencia de Préstamos Refinanciados</field>
+        <field name="code">refinanced.loan</field>
+        <field name="prefix">RFIN-</field>
+        <field name="padding">5</field>
+        <field name="number_increment">1</field>
+    </record>
+
+    <record id="seq_renewed_loan" model="ir.sequence">
+        <field name="name">Secuencia de Préstamos Renovados</field>
+        <field name="code">renewed.loan</field>
+        <field name="prefix">RENO-</field>
+        <field name="padding">5</field>
+        <field name="number_increment">1</field>
+    </record>
+</odoo>

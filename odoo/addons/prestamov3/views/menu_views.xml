@@ -1,0 +1,127 @@
+<odoo>
+    <menuitem id="menu_loan_management" name="Préstamos" sequence="1" web_icon="prestamov3/static/description/icon.png"/>
+
+    <menuitem id="submenu_register_loan" 
+              name="Registrar Préstamo" 
+              parent="menu_loan_management" 
+              action="action_loan_management" 
+              sequence="10"
+              groups="base.group_system"/>
+
+    <menuitem id="submenu_manage_loans_daily" 
+              name="Gestionar Préstamos Diarios" 
+              parent="menu_loan_management" 
+              action="action_manage_loans_daily" 
+              sequence="20"
+              groups="base.group_system"/>
+
+    <menuitem id="submenu_manage_loans_monthly" 
+              name="Gestionar Préstamos Mensuales" 
+              parent="menu_loan_management" 
+              action="action_manage_loans_monthly" 
+              sequence="30"
+              groups="base.group_system"/>
+
+    <!-- NUEVO: Menú para Préstamos Grupales -->
+    <menuitem id="submenu_manage_loans_group" 
+              name="Gestionar Préstamos Grupales" 
+              parent="menu_loan_management" 
+              action="action_manage_loans_group" 
+              sequence="35"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_caja_operations" 
+              name="Cajas" 
+              parent="menu_loan_management" 
+              sequence="40"
+              groups="base.group_system"/>
+
+    <menuitem id="submenu_caja_management" 
+              name="Gestionar Cajas" 
+              parent="menu_caja_operations" 
+              action="action_caja_view" 
+              sequence="41"/>
+
+    <menuitem id="submenu_movimiento_caja" 
+              name="Movimientos de Caja" 
+              parent="menu_caja_operations" 
+              action="action_movimiento_caja" 
+              sequence="42"/>
+
+    <menuitem id="submenu_caja_cerrada"
+              name="Cajas Cerradas"
+              parent="menu_caja_operations"
+              action="action_caja_cerrada"
+              sequence="43"/>
+
+    <menuitem id="submenu_mov_cerrado"
+              name="Movimientos Cerrados"
+              parent="menu_caja_operations"
+              action="action_caja_cerrada_tree"
+              sequence="43"/>
+      
+    <!-- Acción para la vista pivot -->
+    <record id="action_movimientos_caja_pivot" model="ir.actions.act_window">
+            <field name="name">Movimientos de Caja - Pivot</field>
+            <field name="res_model">mi_modulo.movimientocaja</field>
+            <field name="view_mode">pivot</field>
+            <field name="view_id" ref="view_movimiento_caja_pivot"/>
+            <field name="help" type="html">
+                    <p class="o_view_nocontent_smiling_face">
+                    Analice los movimientos de caja mediante esta vista pivot
+                    </p>
+            </field>
+    </record>
+      
+    <!-- Menú para vista pivot -->
+    <menuitem id="menu_movimientos_caja_pivot" 
+                  name="Analisis de Movimientos de caja" 
+                  parent="menu_caja_operations" 
+                  action="action_movimientos_caja_pivot" 
+                  sequence="44"/>
+
+    <!-- Acción para exportar pagos diarios a Excel -->
+    <record id="action_export_daily_payments_excel" model="ir.actions.server">
+            <field name="name">Exportar Pagos Diarios a Excel</field>
+            <field name="model_id" ref="model_loan_payment"/>
+            <field name="state">code</field>
+            <field name="code">
+                    action = {
+                            'type': 'ir.actions.act_url',
+                            'url': '/loan/payments/export?payment_period=daily',
+                            'target': 'new',
+                    }
+            </field>
+    </record>
+
+    <!-- Acción para exportar pagos mensuales a Excel -->
+    <record id="action_export_monthly_payments_excel" model="ir.actions.server">
+            <field name="name">Exportar Pagos Mensuales a Excel</field>
+            <field name="model_id" ref="model_loan_payment"/>
+            <field name="state">code</field>
+            <field name="code">
+                    action = {
+                            'type': 'ir.actions.act_url',
+                            'url': '/loan/payments/export?payment_period=monthly',
+                            'target': 'new',
+                    }
+            </field>
+    </record>
+
+
+    <menuitem id="loan_payments_reports" name="Reportes de Pagos"
+            parent="menu_loan_management" groups="base.group_system" sequence="50"/>
+      
+    <!-- Submenú para Exportar Pagos Diarios -->
+    <menuitem id="menu_export_daily_payments"
+              name="Exportar Pagos Diarios"
+              parent="loan_payments_reports"
+              action="action_export_daily_payments_excel" />
+              
+    <!-- Submenú para Exportar Pagos Mensuales -->
+    <menuitem id="menu_export_monthly_payments"
+              name="Exportar Pagos Mensuales"
+              parent="loan_payments_reports"
+              action="action_export_monthly_payments_excel" />
+            
+</odoo>

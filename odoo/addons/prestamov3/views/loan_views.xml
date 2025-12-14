@@ -1,0 +1,56 @@
+<odoo>
+    <record id="view_loan_form" model="ir.ui.view">
+        <field name="name">loan.form</field>
+        <field name="model">loan.management</field>
+        <field name="arch" type="xml">
+            <form string="Préstamo">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1" string="Número de Préstamo"/>
+                            <field name="loan_type" widget="radio" options="{'horizontal': true}" string="Tipo de Préstamo"/>
+                            <field name="prestamo_anterior" invisible="loan_type == 'new'" string="Préstamo Anterior"/>
+                        </group>
+                        <group>
+                            <field name="start_date" string="Fecha de Inicio"/>
+                            <field name="payment_period" string="Tipo de Periodo" widget="radio" options="{'horizontal': true}"/>
+                            <field name="group_members_ids"
+                                       widget="many2many_tags"
+                                       invisible="payment_period != 'group'"
+                                       required="payment_period == 'group'"
+                                       string="Miembros del Grupo"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="partner_id"
+                                       string="Representante del Préstamo"/>
+                            <field name="partner_salesperson" string="Gestor Asignado"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Detalles del Préstamo">
+                            <group>
+                                <group>
+                                    <field name="loan_amount" required="1" string="Monto del Préstamo"/>
+                                    <field name="interest_rate" widget="percentage" string="Tasa de Interés (%)"/>
+                                    <field name="total_amount" readonly="1" string="Monto Total a Retornar"/>
+                                    <field name="profit" readonly="1" string="Ganancia"/>
+                                </group>
+                                <group>
+                                    <field name="payment_parts" string="Número de Pagos" invisible="True"/>
+                                    <field name="payment_frequency" required="1"
+                                           invisible="payment_period == False" /> 
+                                    <field name="interest_payment_date" invisible="payment_period != 'monthly'"
+                                           string="Fecha de pago de interés"/>
+                                    <field name="payment_amount" readonly="1" string="Monto por Pago"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    </odoo>

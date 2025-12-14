@@ -1,0 +1,5 @@
+<t t-name="loan_dashboard.ChartLine">
+    <div class="chart-container">
+        <canvas t-ref="chart"></canvas>
+    </div>
+</t>

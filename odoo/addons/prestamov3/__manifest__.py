@@ -1,0 +1,25 @@
+{
+    'name': 'Préstamos',
+    'version': '1.0',
+    'summary': 'Gestión de préstamos para clientes',
+    'category': 'Accounting',
+    'author': 'SSE Software Consulting',
+    'depends': ['base', 'contacts',  'mail',],
+    'data': [
+        'security/ir.model.access.csv',
+        'data/cron_jobs.xml',
+        'data/loan_sequence.xml',
+        'views/loan_views.xml',
+        'views/loan_manage_views.xml',
+        'views/loan_daily_views.xml',
+        'views/caja_views.xml',
+        'views/payments_ana_views.xml',
+        'views/loan_group.xml',
+        'views/menu_views.xml',
+        'reports/loan_report.xml',
+        
+    ],
+    'images': ['static/description/icon.png'],
+    'installable': True,
+    'application': True,
+}

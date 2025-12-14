@@ -1,0 +1,195 @@
+<t t-name="loan_dashboard.LoanDashboard">
+    <div class="dashboard-container">
+
+        <!-- Sección de Selección de Periodos -->
+        <div class="period-selection">
+            <button t-on-click="() => selectPeriod('Diario')" t-att-class="'period-button ' + (state.selectedPeriod === 'Diario' ? 'active' : '')">Diario</button>
+            <button t-on-click="() => selectPeriod('Semanal')" t-att-class="'period-button ' + (state.selectedPeriod === 'Semanal' ? 'active' : '')">Semanal</button>
+            <button t-on-click="() => selectPeriod('Mensual')" t-att-class="'period-button ' + (state.selectedPeriod === 'Mensual' ? 'active' : '')">Mensual</button>
+            <button t-on-click="() => selectPeriod('Anual')" t-att-class="'period-button ' + (state.selectedPeriod === 'Anual' ? 'active' : '')">Anual</button>
+        </div>
+
+        <!-- Sección de KPIs -->
+        <div class="kpi-section">
+            <t t-foreach="kpis" t-as="kpi" t-key="kpi.title">
+                <KpiCard t-props="kpi"/>
+            </t>
+        </div>
+
+        <!-- Sección de Liquidación Diaria -->
+        <div class="liquidacion-section">
+            <h3>Liquidación Diaria</h3>
+            <div class="period-selection">
+               <button t-on-click="() => selectGestor('')" t-att-class="'period-button ' + (state.selectedGestor === '' ? 'active' : '')">Todos los Gestores</button>
+               <button t-on-click="() => selectGestor(6)" t-att-class="'period-button ' + (state.selectedGestor === 6 ? 'active' : '')">Gestor 1</button>
+            </div>
+            <div class="liquidacion-content">
+                <table class="table table-bordered liquidacion-table">
+                    <thead>
+                        <tr>
+                            <th>A cobrar</th>
+                            <th>Efectivo</th>
+                            <th>Depósitos</th>
+                            <th>Total Cobrado</th>
+                            <th>Avance %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><t t-esc="state.liquidacionDiaria.total_due"/></td>
+                            <td><t t-esc="state.liquidacionDiaria.collected_cash"/></td>
+                            <td><t t-esc="state.liquidacionDiaria.collected_deposits"/></td>
+                            <td><t t-esc="state.liquidacionDiaria.total_collected"/></td>
+                            <td><t t-esc="state.liquidacionDiaria.progress_percentage"/>%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <ChartPie t-props="{'chartData': state.pieChartDataDiario}"/>
+            </div>
+        </div>
+        <!-- Sección de Liquidación Mensual -->
+        <div class="liquidacion-section">
+            <h3>Liquidación Mensual</h3>
+            <div class="liquidacion-content">
+                <table class="table table-bordered liquidacion-table">
+                    <thead>
+                        <tr>
+                            <th>A cobrar</th>
+                            <th>Efectivo</th>
+                            <th>Depósitos</th>
+                            <th>Total Cobrado</th>
+                            <th>Avance %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><t t-esc="state.liquidacionMensual.total_due"/></td>
+                            <td><t t-esc="state.liquidacionMensual.collected_cash"/></td>
+                            <td><t t-esc="state.liquidacionMensual.collected_deposits"/></td>
+                            <td><t t-esc="state.liquidacionMensual.total_collected"/></td>
+                            <td><t t-esc="state.liquidacionMensual.progress_percentage"/>%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <ChartPie t-props="{'chartData': state.pieChartDataMensual}"/>
+            </div>
+        </div>
+
+        <!-- Indicadores Generales -->
+        <div class="indicadores-section">
+            <h3>Indicadores Generales</h3>
+            
+            <div class="date-filter-container">
+                <label for="start_date">Desde:</label>
+                <input type="date" id="start_date" 
+                    t-att-value="state.startDate.toISOString().split('T')[0]"
+                    t-on-change="onChangeStartDate"
+                    class="date-picker"/>
+
+                <label for="end_date">Hasta:</label>
+                <input type="date" id="end_date" 
+                    t-att-value="state.endDate.toISOString().split('T')[0]"
+                    t-on-change="onChangeEndDate"
+                    class="date-picker"/>
+                
+                <button class="btn btn-primary" t-on-click="fetchChartData">Actualizar</button>
+            </div>
+            <!-- 🔹 Nueva fila de gráficos -->
+            <div class="chart-container">
+                <!-- Gráfico de Evolución de Préstamos -->
+                <div class="chart-box">
+                    <h4>Evolución de Préstamos</h4>
+                    <ChartLine t-props="{'chartData': state.evolucionPrestamos}"/>
+                </div>
+
+                <!-- Gráfico de Barras - Recaudación por Gestor -->
+                <div class="chart-box">
+                    <h4>Recaudación por Gestor</h4>
+                    <ChartBar t-props="{'chartData': state.recaudacionPorGestor}"/>
+                </div>
+
+                <!-- Gráfico de Cantidad de Morosos -->
+                <div class="chart-box">
+                    <h4>Cantidad de Morosos</h4>
+                    <ChartLine t-props="{'chartData': state.morososPorFecha}"/>
+                </div>
+            </div>
+        </div>
+        
+        <div class="morosos-section">
+            <h3>Lista de Morosos</h3>
+            <table class="table morosos-table">
+                <thead>
+                    <tr>
+                        <th>Índice</th>
+                        <th>Nombre Préstamo</th>
+                        <th>Tipo de Préstamo</th>
+                        <th>Días Morosos</th>
+                        <th>Nombre del Moroso</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-if="state.morosos and state.morosos.length > 0">
+                        <t t-foreach="state.morosos" t-as="moroso" t-key="moroso.index">
+                            <tr>
+                                <td><t t-esc="moroso.index" /></td>
+                                <td><t t-esc="moroso.loan_name" /></td>
+                                <td><t t-esc="moroso.loan_type" /></td>
+                                <td><t t-esc="moroso.days_late" /></td>
+                                <td><t t-esc="moroso.client" /></td>
+                            </tr>
+                        </t>
+                    </t>
+                    <t t-else="">
+                        <tr>
+                            <td colspan="5" class="text-center">No hay morosos en este momento</td>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Nueva Sección: Recaudación por Fecha -->
+        <div class="indicadores-section">
+            <h3>Recaudación por Fecha</h3>
+            
+            <div class="date-filter-container">
+                <label for="start_date_recaudacion">Desde:</label>
+                <input type="date" id="start_date_recaudacion" 
+                    t-att-value="state.start_date_recaudacion.toISOString().split('T')[0]"
+                    t-on-change="onChangeStartDateRecaudacion"
+                    class="date-picker"/>
+
+                <label for="end_date_recaudacion">Hasta:</label>
+                <input type="date" id="end_date_recaudacion" 
+                    t-att-value="state.end_date_recaudacion.toISOString().split('T')[0]"
+                    t-on-change="onChangeEndDateRecaudacion"
+                    class="date-picker"/>
+                
+                <button class="btn btn-primary" t-on-click="fetchRecaudacionData">Actualizar</button>
+            </div>
+
+            <!-- 🔹 Nueva fila de gráficos -->
+            <div class="chart-container">
+                <!-- Gráfico de Líneas - Recaudación de Préstamos Mensuales por Fecha -->
+                <div class="chart-box">
+                    <h4>Recaudación Mensual por Fecha</h4>
+                    <ChartLine t-props="{'chartData': state.recaudacion_prestamos_mensuales_por_fecha }"/>
+                </div>
+
+                <!-- Gráfico de Barras - Recaudación por Gestor -->
+                <div class="chart-box">
+                    <h4>Ingresos vs Egrosos</h4>
+                    <ChartBar t-props="{'chartData': state.ingresos_vs_egresos}"/>
+                </div>
+
+                <!-- Gráfico de Líneas - Recaudación de Préstamos Diarios por Fecha -->
+                <div class="chart-box">
+                    <h4>Recaudación Diaria por Fecha</h4>
+                    <ChartLine t-props="{'chartData': state.recaudacion_prestamos_diarios_por_fecha}"/>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</t>

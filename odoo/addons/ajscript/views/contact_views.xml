@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <!-- Vista de mapa para res.partner (Solo visualización) -->
+    <record id="view_partner_lmap" model="ir.ui.view">
+        <field name="name">view.partner.lmap</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <lmap test="ajscript"/>
+        </field>
+    </record>
+
+    <!-- Acción para abrir el mapa de clientes en res.partner (sin opción de crear registros) -->
+    <record id="action_partner_map" model="ir.actions.act_window">
+        <field name="name">Mapa de Clientes</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">lmap</field>
+        <field name="target">current</field>
+        <field name="view_id" ref="view_partner_lmap"/>
+        <field name="context">{'search_default_partner_latitude_not_null': 1, 'create': 0}</field>
+    </record>
+
+    <!-- Menú principal (Solo el mapa) -->
+    <menuitem name="Mapa de Clientes" id="menu_partner_map" action="action_partner_map"/>
+
+</odoo>

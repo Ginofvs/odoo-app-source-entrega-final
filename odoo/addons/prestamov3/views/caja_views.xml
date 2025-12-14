@@ -1,0 +1,222 @@
+<odoo>
+    <record id="view_caja_tree" model="ir.ui.view">
+        <field name="name">caja.tree</field>
+        <field name="model">mi_modulo.caja</field>
+        <field name="arch" type="xml">
+            <tree string="Cajas">
+                <field name="name"/>
+                <field name="tipo_caja"/>
+                <field name="saldo_final_total"/>
+                <button name="action_filtrar_hoy" type="object" string="Abrir Caja" class="btn-secondary" icon="fa-calendar"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_caja_form" model="ir.ui.view">
+        <field name="name">caja.form</field>
+        <field name="model">mi_modulo.caja</field>
+        <field name="arch" type="xml">
+            <form string="Caja">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="tipo_caja"/>
+                        <field name="saldo_inicial_efectivo"/>
+                        <field name="saldo_inicial_transferencia"/>
+                        <field name="saldo_inicial_total" readonly="1"/>
+                        <field name="saldo_final_efectivo" readonly="1"/>
+                        <field name="saldo_final_transferencia" readonly="1"/>
+                        <field name="saldo_final_total" readonly="1"/>
+                        <field name="filter_fecha"/>
+                    </group>
+                    <div class="o_form_sheet">
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_filtrar_hoy"
+                                    type="object"
+                                    string="Filtrar Hoy"
+                                    class="btn-secondary"
+                                    icon="fa-calendar"/>
+                            <button name="action_limpiar_filtro"
+                                    type="object"
+                                    string="Limpiar Filtro"
+                                    class="btn-secondary"
+                                    icon="fa-times"/>
+                            <button name="action_cerrar_caja"
+                                type="object"
+                                string="Cerrar Caja"
+                                class="btn-secondary"/>
+                        </div>
+                    </div>
+                    <notebook>
+                        <page string="Movimientos">
+                            <field name="filtered_movimientos_ids">
+                                <tree>
+                                    <field name="fecha"/>
+                                    <field name="monto"/>
+                                    <field name="tipo"/>
+                                    <field name="referencia"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ========================== ACCIONES DE CAJAS ========================== -->
+    <record id="action_caja_view" model="ir.actions.act_window">
+        <field name="name">Gestión de Cajas</field>
+        <field name="res_model">mi_modulo.caja</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_caja_tree"/>
+    </record>
+    <!-- ========================== VISTA PIVOT ========================== -->
+
+    <record id="view_movimiento_caja_pivot" model="ir.ui.view">
+        <field name="name">movimiento.caja.pivot</field>
+        <field name="model">mi_modulo.movimientocaja</field>
+        <field name="arch" type="xml">
+            <pivot string="Movimientos de Caja">
+                <field name="caja_id" type="col"/>
+                <field name="tipo" type="row"/>
+                <field name="periodo_mes" type="row"/>
+                <field name="periodo_anio" type="col"/>
+                <field name="monto" type="measure" string="Total"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ========================== VISTAS DE MOVIMIENTOS DE CAJA ========================== -->
+    <record id="view_movimiento_caja_tree" model="ir.ui.view">
+        <field name="name">movimiento.caja.tree</field>
+        <field name="model">mi_modulo.movimientocaja</field>
+        <field name="arch" type="xml">
+            <tree string="Movimientos de Caja">
+                <field name="fecha"/>
+                <field name="monto"/>
+                <field name="tipo"/>
+                <field name="caja_id" string="Caja Origen"/>
+                <field name="caja_destino_id" string="Caja Destino"/>
+                <field name="referencia"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_movimiento_caja_form" model="ir.ui.view">
+        <field name="name">movimiento.caja.form</field>
+        <field name="model">mi_modulo.movimientocaja</field>
+        <field name="arch" type="xml">
+            <form string="Movimiento de Caja">
+                <sheet>
+                    <group>
+                        <field name="caja_id"/>
+                        <field name="tipo"/>
+                        <field name="fecha"/>
+                        <field name="monto"/>
+                        <field name="caja_destino_id"/>
+                        <field name="referencia"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+        <!-- ========================== VISTAS DE MOVIMIENTOS DE CAJA CERRADA ========================== -->
+    <record id="view_movimiento_caja_cerrada_tree" model="ir.ui.view">
+        <field name="name">movimiento.caja.cerrada.tree</field>
+        <field name="model">mi_modulo.caja_cerrada_mov</field>
+        <field name="arch" type="xml">
+            <tree string="Movimientos de Caja">
+                <field name="fecha"/>
+                <field name="monto"/>
+                <field name="tipo"/>
+                <field name="referencia"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ========================== ACCIONES DE MOVIMIENTOS ========================== -->
+    <record id="action_movimiento_caja" model="ir.actions.act_window">
+        <field name="name">Movimientos de Caja</field>
+        <field name="res_model">mi_modulo.movimientocaja</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_movimiento_caja_tree"/>
+    </record>
+
+     <!-- ========================== ACCIONES DE MOVIMIENTOS CERRADOS ========================== -->
+    <record id="action_caja_cerrada_tree" model="ir.actions.act_window">
+        <field name="name">Movimientos de Caja Cerrados</field>
+        <field name="res_model">mi_modulo.caja_cerrada_mov</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="view_movimiento_caja_cerrada_tree"/>
+    </record>
+
+    <!-- ========================== VISTAS DE CAJAS CERRADAS ========================== -->
+    <record id="view_caja_cerrada_tree" model="ir.ui.view">
+        <field name="name">mi_modulo.caja_cerrada.tree</field>
+        <field name="model">mi_modulo.caja_cerrada</field>
+        <!-- Modo solo lectura (create="false" edit="false" delete="false") -->
+        <field name="arch" type="xml">
+            <tree string="Cajas Cerradas"
+                  create="false" edit="false" delete="false">
+                <field name="name"/>
+                <field name="fecha_cierre"/>
+                <field name="caja_id"/>
+                <field name="saldo_inicial_total"/>
+                <field name="saldo_final_total"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_caja_cerrada_form" model="ir.ui.view">
+        <field name="name">mi_modulo.caja_cerrada.form</field>
+        <field name="model">mi_modulo.caja_cerrada</field>
+        <!-- Modo solo lectura -->
+        <field name="arch" type="xml">
+            <form string="Detalle de Caja Cerrada"
+                  create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <field name="name" readonly="1"/>
+                        <field name="fecha_cierre" readonly="1"/>
+                        <field name="caja_id" readonly="1"/>
+                    </group>
+                    <group string="Saldo Inicial">
+                        <field name="saldo_inicial_efectivo" readonly="1"/>
+                        <field name="saldo_inicial_transferencia" readonly="1"/>
+                        <field name="saldo_inicial_total" readonly="1"/>
+                    </group>
+                    <group string="Saldo Final">
+                        <field name="saldo_final_efectivo" readonly="1"/>
+                        <field name="saldo_final_transferencia" readonly="1"/>
+                        <field name="saldo_final_total" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Movimientos">
+                            <!-- Movimientos copiados en el cierre -->
+                            <field name="movimiento_cerrado_ids">
+                                <tree string="Movimientos de Cierre"
+                                      create="false" edit="false" delete="false">
+                                    <field name="fecha"/>
+                                    <field name="monto"/>
+                                    <field name="tipo"/>
+                                    <field name="referencia"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ========================== ACCIÓN PARA VER CAJAS CERRADAS ========================== -->
+    <record id="action_caja_cerrada" model="ir.actions.act_window">
+        <field name="name">Cajas Cerradas</field>
+        <field name="res_model">mi_modulo.caja_cerrada</field>
+        <field name="view_mode">tree,form</field>
+        <!-- Referenciamos la vista tree por si deseamos forzarla como principal -->
+        <field name="view_id" ref="view_caja_cerrada_tree"/>
+    </record>
+</odoo>

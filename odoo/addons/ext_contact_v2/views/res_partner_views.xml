@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_with_aval" model="ir.ui.view">
+        <field name="name">res.partner.form.aval</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Aval">
+                    <group>
+                        <field name="aval_name"/>
+                        <field name="aval_address"/>
+                        <field name="aval_phone"/>
+                        <field name="aval_notes"/>
+                    </group>
+                    <group string="Detalles Adicionales">
+                        <field name="aval_document_type"/>
+                        <field name="aval_document_number"/>
+                        <field name="aval_district"/>
+                        <field name="aval_province"/>
+                        <field name="aval_reference"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

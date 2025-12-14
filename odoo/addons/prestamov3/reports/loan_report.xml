@@ -1,0 +1,75 @@
+<odoo>
+    <!-- Plantilla QWeb para el reporte -->
+    <template id="loan_report_template">
+        <t t-call="web.external_layout">
+            <main>
+                <div class="page" style="padding: 30px; font-family: 'Arial', sans-serif; background-color: #f9f9f9;">
+                    
+                    <!-- Datos de la Empresa -->
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <p style="margin: 0; font-size: 1.1em; font-weight: bold; color: #2c3e50;">YATHA SERVICIOS GENERALES Y FINANCIEROS E.I.R.L.</p>
+                        <p style="margin: 0; font-size: 0.9em; color: #34495e;">RUC 20613174444</p>
+                        <p style="margin: 0; font-size: 0.9em; color: #34495e;">Dirección: Jr. Ramírez Hurtado 450</p>
+                        <p style="margin: 0; font-size: 0.9em; color: #34495e;">Teléfono: 961 281 124</p>
+                    </div>
+
+                    <h2 style="text-align: center; color: #2c3e50; font-size: 26px; font-weight: 600; margin-bottom: 20px;">
+                        Ticket de Préstamo
+                    </h2>
+
+                    <t t-foreach="docs" t-as="doc">
+                        <div style="border: 1px solid #dcdfe1; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0px 4px 6px rgba(0,0,0,0.1); margin-bottom: 30px;">
+                            
+                            <!-- Información del préstamo -->
+                            <div style="margin-bottom: 25px; display: flex; justify-content: space-between;">
+                                <div style="width: 48%;">
+                                    <p><strong style="color: #2c3e50; font-size: 1.1em;">Número de Préstamo:</strong> <span t-field="doc.name" style="font-size: 1.2em; color: #34495e; font-weight: bold;"/></p>
+                                    <p><strong style="color: #2c3e50; font-size: 1.1em;">Cliente:</strong> <span t-field="doc.partner_id.name" style="font-size: 1.2em; color: #34495e;"/></p>
+                                </div>
+                                <div style="width: 48%;">
+                                    <p><strong style="color: #2c3e50; font-size: 1.1em;">Fecha de Inicio:</strong> <span t-field="doc.first_payment_date" style="font-size: 1.2em; color: #34495e;"/></p>
+                                    <p><strong style="color: #2c3e50; font-size: 1.1em;">Fecha de Vencimiento:</strong> <span t-field="doc.due_date" style="font-size: 1.2em; color: #34495e;"/></p>
+                                </div>
+                            </div>
+
+                            <!-- Dirección y tasa de interés -->
+                            <div style="margin-bottom: 25px;">
+                                <p><strong style="color: #2c3e50; font-size: 1.1em;">Dirección:</strong> <span t-field="doc.partner_address" style="font-size: 1.2em; color: #34495e;"/></p>
+                                <p><strong style="color: #2c3e50; font-size: 1.1em;">Tasa de Interés:</strong> <span t-field="doc.interest_rate" style="font-size: 1.2em; color: #34495e;"/>%</p>
+                            </div>
+
+                            <!-- Tabla con monto, total a pagar y pagos -->
+                            <div style="margin-bottom: 25px;">
+                                <table style="width: 100%; border-collapse: collapse; border: 1px solid #dcdfe1; padding: 10px;">
+                                    <tr style="border-bottom: 1px solid #ecf0f1;">
+                                        <td style="width: 50%; padding: 12px; font-size: 1.1em; color: #2c3e50; font-weight: bold;">Monto del Préstamo</td>
+                                        <td style="padding: 12px; font-size: 1.2em; color: #27ae60; font-weight: bold;"><span t-field="doc.loan_amount"/></td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px solid #ecf0f1;">
+                                        <td style="width: 50%; padding: 12px; font-size: 1.1em; color: #2c3e50; font-weight: bold;">Monto Total a Pagar</td>
+                                        <td style="padding: 12px; font-size: 1.2em; color: #c0392b; font-weight: bold;"><span t-field="doc.total_amount"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Estado del préstamo -->
+                            <div style="border-top: 1px solid #ecf0f1; padding-top: 20px;">
+                                <p><strong style="color: #2c3e50; font-size: 1.1em;">Estado del Préstamo:</strong> <span t-field="doc.loan_status" style="font-size: 1.2em; color: #34495e;"/></p>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </main>
+        </t>
+    </template>
+
+    <!-- Definición del reporte -->
+    <record id="loan_report_action" model="ir.actions.report">
+        <field name="name">Ticket de Préstamo</field>
+        <field name="model">loan.management</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">prestamov3.loan_report_template</field>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Ticket - %s' % (object.name)</field>
+    </record>
+</odoo>

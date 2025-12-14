@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <t t-name="leaflet_map.MapRenderer">
+        <div class="filter-container">
+            <div class="filter-wrapper">
+                <label for="user_filter">👤 Filtrar por Usuario:</label>
+                <select id="user_filter" class="o_input user-dropdown" t-on-change="filterByUser">
+                    <option value="0" class="dropdown-default">🌍 Todos los Usuarios</option>
+                    <t t-foreach="state.users" t-as="user" t-key="user.id">
+                        <option t-att-value="user.id">
+                            <t t-esc="user.name"/>
+                        </option>
+                    </t>
+                </select>
+                
+                <!-- 📆 Agregamos el filtro por fecha -->
+                <label for="date_filter">📅 Filtrar por Fecha de Pago:</label>
+                <input type="date" id="date_filter" class="o_input datepicker" t-on-change="filterByDate"/>
+            </div>
+        </div>
+        <div t-ref="map" class="map-container"></div>
+    </t>
+</templates>
