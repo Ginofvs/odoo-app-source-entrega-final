@@ -29,5 +29,5 @@ COPY . .
 # Exponemos el puerto estándar de Odoo
 EXPOSE 8069
 
-# Comando para iniciar tu aplicación
-CMD ["python", "setup.py", "run"]
+# El comando correcto para iniciar Odoo 17 y conectar a la DB
+CMD ["python3", "odoo-bin", "--config=/app/odoo.conf"]
