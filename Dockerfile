@@ -1,6 +1,7 @@
-FROM python:3.10-slim
+# Usamos la imagen completa de Python para asegurar compatibilidad
+FROM python:3.10
 
-# Instalamos dependencias de compilación para Odoo y PostgreSQL
+# Instalamos dependencias de sistema necesarias para Odoo 17 y PostgreSQL
 RUN apt-get update && apt-get install -y \
     build-essential \
     libpq-dev \
@@ -15,16 +16,18 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 
-# Copiamos requerimientos e instalamos
+# Copiamos el nuevo requirements.txt que acabas de limpiar
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && \
+
+# Actualizamos herramientas de empaquetado e instalamos dependencias
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel && \
     pip install --no-cache-dir -r requirements.txt
 
-# Copiamos el resto del proyecto
+# Copiamos todo el código de tu proyecto (incluyendo setup.py y odoo/)
 COPY . .
 
-# Odoo usa el puerto 8069 por defecto
+# Exponemos el puerto estándar de Odoo
 EXPOSE 8069
 
-# Comando de inicio según tu estructura
+# Comando para iniciar tu aplicación
 CMD ["python", "setup.py", "run"]
