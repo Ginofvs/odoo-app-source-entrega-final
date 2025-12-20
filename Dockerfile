@@ -30,4 +30,5 @@ COPY . .
 EXPOSE 8069
 
 # El comando correcto para iniciar Odoo 17 y conectar a la DB
-CMD ["python3", "odoo-bin", "--config=/app/odoo.conf"]
+# Ejecutamos el binario desde la subcarpeta correcta
+CMD ["python3", "odoo/odoo-bin", "--config=/app/odoo.conf"]
