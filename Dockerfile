@@ -16,19 +16,19 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 
-# Copiamos el nuevo requirements.txt que acabas de limpiar
+# Copiamos requirements y actualizamos herramientas
 COPY requirements.txt .
-
-# Actualizamos herramientas de empaquetado e instalamos dependencias
 RUN pip install --no-cache-dir --upgrade pip setuptools wheel && \
     pip install --no-cache-dir -r requirements.txt
 
-# Copiamos todo el código de tu proyecto (incluyendo setup.py y odoo/)
+# Copiamos todo el código
 COPY . .
 
-# Exponemos el puerto estándar de Odoo
+# Damos permiso de ejecución al binario de Odoo
+RUN chmod +x /app/odoo/odoo-bin
+
+# Exponemos el puerto
 EXPOSE 8069
 
-# El comando correcto para iniciar Odoo 17 y conectar a la DB
-# Ejecutamos el binario desde la subcarpeta correcta
-CMD ["python3", "odoo/odoo-bin", "--config=/app/odoo.conf"]
+# Iniciamos Odoo con ruta absoluta (La forma más segura)
+CMD ["python3", "/app/odoo/odoo-bin", "--config=/app/odoo.conf"]
